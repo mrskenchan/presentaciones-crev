@@ -102,6 +102,12 @@ export function Slide07Benchmark({ beat }: SlideProps) {
       ? BENCHMARK_DATA.filter((row) => LEADERS_IDS.has(row.id))
       : BENCHMARK_DATA;
 
+  // En vista móvil/tablet (< lg), TuAlmacen.cl aparece destacada primero
+  const mobileOrderedRows: readonly BenchmarkCompetitor[] = [
+    ...visibleRows.filter((r) => r.isOurBrand),
+    ...visibleRows.filter((r) => !r.isOurBrand),
+  ];
+
   const activeCompetitor =
     BENCHMARK_DATA.find((c) => c.id === selectedId) ??
     BENCHMARK_DATA[BENCHMARK_DATA.length - 1];
@@ -121,7 +127,7 @@ export function Slide07Benchmark({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-4 lg:gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-4 lg:justify-center lg:gap-5">
         {/* Encabezado + Filtros interactivos */}
         <div className="flex flex-col gap-3 border-b border-[#DDD6C7] pb-3.5">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -129,7 +135,7 @@ export function Slide07Benchmark({ beat }: SlideProps) {
               <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
                 07 / BENCHMARK COMPETITIVO CHILE
               </p>
-              <h2 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-[28px]">
+              <h2 className="mt-0.5 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-[32px]">
                 El mercado obliga a elegir entre perder plata en papel o pagar
                 sistemas hechos para oficinas.
               </h2>
@@ -162,168 +168,330 @@ export function Slide07Benchmark({ beat }: SlideProps) {
           </div>
         </div>
 
-        {/* Matriz de Benchmark (6 competidores x 5 criterios) */}
-        <div className="overflow-hidden rounded-xl border border-[#DDD6C7] bg-[#FFFFFF]">
-          {/* Cabecera de columnas */}
-          <div className="grid grid-cols-12 border-b border-[#DDD6C7] bg-[#F6F2E9] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#2E3835]">
-            <div className="col-span-3 flex items-center">Alternativa</div>
-            <div
-              className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
-                "price"
-              )} ${isPriceColHighlighted ? "text-[#0F7A4D]" : ""}`}
-            >
-              <Wallet className="h-3.5 w-3.5 shrink-0" />
-              <span>Inv. Inicial</span>
-            </div>
-            <div
-              className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
-                "price"
-              )} ${isPriceColHighlighted ? "text-[#0F7A4D]" : ""}`}
-            >
-              <CalendarClock className="h-3.5 w-3.5 shrink-0" />
-              <span>Mensual</span>
-            </div>
-            <div
-              className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
-                "effort"
-              )} ${isEffortColHighlighted ? "text-[#0F7A4D]" : ""}`}
-            >
-              <ClipboardList className="h-3.5 w-3.5 shrink-0" />
-              <span>Inventario</span>
-            </div>
-            <div
-              className={`col-span-1 flex items-center gap-1 transition-opacity ${colDimClass(
-                "other"
-              )}`}
-            >
-              <WifiOff className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Sin red</span>
-            </div>
-            <div
-              className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
-                "effort"
-              )} ${isEffortColHighlighted ? "text-[#0F7A4D]" : ""}`}
-            >
-              <MapPin className="h-3.5 w-3.5 shrink-0" />
-              <span>Soporte Local</span>
-            </div>
-          </div>
+        {/* VISTA MÓVIL / TABLET (< lg): Tarjetas Comparativas Interactivas con TuAlmacen.cl primero */}
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:hidden">
+          {mobileOrderedRows.map((row) => {
+            const cells = COMPACT_CELLS[row.id];
+            const isSelected = selectedId === row.id || row.isOurBrand;
+            return (
+              <div
+                key={row.id}
+                onClick={() => setSelectedId(row.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedId(row.id);
+                  }
+                }}
+                className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                  row.isOurBrand
+                    ? "border-2 border-[#0F7A4D] bg-[#FFFFFF] shadow-[0_10px_24px_rgba(15,122,77,0.12)]"
+                    : selectedId === row.id
+                      ? "border-[#141817] bg-[#FFFFFF]"
+                      : "border-[#DDD6C7] bg-[#FFFFFF]"
+                }`}
+              >
+                <div>
+                  {/* Cabecera de tarjeta */}
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E9E3D6] pb-2.5">
+                    <div className="flex items-center gap-2">
+                      {row.isOurBrand && (
+                        <ShieldCheck className="h-5 w-5 shrink-0 text-[#0F7A4D]" />
+                      )}
+                      <h3
+                        className={`text-base font-bold ${
+                          row.isOurBrand ? "text-[#0F7A4D]" : "text-[#141817]"
+                        }`}
+                      >
+                        {row.name}
+                      </h3>
+                    </div>
+                    {row.isOurBrand && (
+                      <span className="font-ledger shrink-0 rounded bg-[#0F7A4D] px-2 py-0.5 text-[10px] font-bold text-[#F6F2E9]">
+                        RECOMENDADO
+                      </span>
+                    )}
+                  </div>
 
-          {/* Filas */}
-          <div className="divide-y divide-[#E9E3D6]">
-            {visibleRows.map((row) => {
-              const cells = COMPACT_CELLS[row.id];
-              const isSelected = selectedId === row.id;
-              const isHiddenByBeat = row.isOurBrand && beat < 2;
+                  {/* 5 criterios completos */}
+                  <div className="mt-3 grid grid-cols-1 gap-2 text-xs">
+                    <div
+                      className={`flex items-center justify-between gap-2 ${colDimClass(
+                        "price"
+                      )}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E3835]">
+                        <Wallet className="h-3.5 w-3.5" />
+                        Inversión Inicial
+                      </span>
+                      <span className="font-ledger inline-flex items-center gap-1 font-bold text-[#141817]">
+                        <StatusIcon tone={cells.investment.tone} />
+                        {cells.investment.text}
+                      </span>
+                    </div>
 
-              return (
-                <motion.div
-                  key={row.id}
-                  layout
-                  initial={false}
-                  animate={{
-                    opacity: isHiddenByBeat ? 0.14 : 1,
-                    y: isHiddenByBeat ? 6 : 0,
-                  }}
-                  transition={{ duration: 0.25 }}
-                  onMouseEnter={() => setSelectedId(row.id)}
-                  onClick={() => setSelectedId(row.id)}
-                  className={`grid cursor-pointer grid-cols-12 items-center px-3.5 py-2.5 text-sm transition-colors ${
+                    <div
+                      className={`flex items-center justify-between gap-2 ${colDimClass(
+                        "price"
+                      )}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E3835]">
+                        <CalendarClock className="h-3.5 w-3.5" />
+                        Costo Mensual
+                      </span>
+                      <span
+                        className={`font-ledger inline-flex items-center gap-1 font-bold ${
+                          cells.monthly.tone === "positive"
+                            ? "text-[#0F7A4D]"
+                            : cells.monthly.tone === "negative"
+                              ? "text-[#C83E2B]"
+                              : "text-[#141817]"
+                        }`}
+                      >
+                        <StatusIcon tone={cells.monthly.tone} />
+                        {cells.monthly.text}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`flex items-center justify-between gap-2 ${colDimClass(
+                        "effort"
+                      )}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E3835]">
+                        <ClipboardList className="h-3.5 w-3.5" />
+                        Carga de Inventario
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#141817]">
+                        <StatusIcon tone={cells.catalog.tone} />
+                        {cells.catalog.text}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`flex items-center justify-between gap-2 ${colDimClass(
+                        "other"
+                      )}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E3835]">
+                        <WifiOff className="h-3.5 w-3.5" />
+                        Sin Internet
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#141817]">
+                        <StatusIcon tone={cells.offline.tone} />
+                        {cells.offline.text}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`flex items-center justify-between gap-2 ${colDimClass(
+                        "effort"
+                      )}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E3835]">
+                        <MapPin className="h-3.5 w-3.5" />
+                        Acompañamiento Local
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#141817]">
+                        <StatusIcon tone={cells.support.tone} />
+                        {cells.support.text}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Veredicto Comercial de la tarjeta */}
+                <div
+                  className={`mt-3 rounded-lg border px-3 py-2.5 ${
                     row.isOurBrand
-                      ? "border-2 border-[#0F7A4D] bg-[#0F7A4D]/10 font-semibold"
-                      : isSelected
-                        ? "bg-[#F6F2E9]"
-                        : "bg-[#FFFFFF] hover:bg-[#FAF8F3]"
+                      ? "border-[#0F7A4D] bg-[#0F7A4D] text-[#F6F2E9]"
+                      : "border-[#E9E3D6] bg-[#F6F2E9] text-[#141817]"
                   }`}
                 >
-                  <div className="col-span-3 flex items-center gap-2 pr-2">
-                    {row.isOurBrand && (
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F7A4D]" />
-                    )}
-                    <span
-                      className={`truncate text-sm ${
-                        row.isOurBrand
-                          ? "font-bold text-[#0F7A4D]"
-                          : "font-bold text-[#141817]"
+                  <p className="text-xs font-bold leading-snug">
+                    {row.estimatedLeakageOrVerdict}
+                  </p>
+                  {isSelected && (
+                    <p
+                      className={`mt-1 text-xs font-medium leading-snug ${
+                        row.isOurBrand ? "text-[#F6F2E9]" : "text-[#2E3835]"
                       }`}
                     >
-                      {row.name}
-                    </span>
-                  </div>
+                      {row.hoverDetail.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
-                  <div
-                    className={`col-span-2 flex items-center gap-1.5 pr-1 transition-opacity ${colDimClass(
-                      "price"
-                    )}`}
-                  >
-                    <StatusIcon tone={cells.investment.tone} />
-                    <span className="font-ledger truncate text-xs font-semibold text-[#141817]">
-                      {cells.investment.text}
-                    </span>
-                  </div>
+        {/* VISTA ESCRITORIO (lg+): Matriz comparativa intacta + Veredicto Comercial fijo */}
+        <div className="hidden lg:block">
+          <div className="overflow-hidden rounded-xl border border-[#DDD6C7] bg-[#FFFFFF]">
+            {/* Cabecera de columnas */}
+            <div className="grid grid-cols-12 border-b border-[#DDD6C7] bg-[#F6F2E9] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#2E3835]">
+              <div className="col-span-3 flex items-center">Alternativa</div>
+              <div
+                className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
+                  "price"
+                )} ${isPriceColHighlighted ? "text-[#0F7A4D]" : ""}`}
+              >
+                <Wallet className="h-3.5 w-3.5 shrink-0" />
+                <span>Inv. Inicial</span>
+              </div>
+              <div
+                className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
+                  "price"
+                )} ${isPriceColHighlighted ? "text-[#0F7A4D]" : ""}`}
+              >
+                <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+                <span>Mensual</span>
+              </div>
+              <div
+                className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
+                  "effort"
+                )} ${isEffortColHighlighted ? "text-[#0F7A4D]" : ""}`}
+              >
+                <ClipboardList className="h-3.5 w-3.5 shrink-0" />
+                <span>Inventario</span>
+              </div>
+              <div
+                className={`col-span-1 flex items-center gap-1 transition-opacity ${colDimClass(
+                  "other"
+                )}`}
+              >
+                <WifiOff className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Sin red</span>
+              </div>
+              <div
+                className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
+                  "effort"
+                )} ${isEffortColHighlighted ? "text-[#0F7A4D]" : ""}`}
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <span>Soporte Local</span>
+              </div>
+            </div>
 
-                  <div
-                    className={`col-span-2 flex items-center gap-1.5 pr-1 transition-opacity ${colDimClass(
-                      "price"
-                    )}`}
+            {/* Filas */}
+            <div className="divide-y divide-[#E9E3D6]">
+              {visibleRows.map((row) => {
+                const cells = COMPACT_CELLS[row.id];
+                const isSelected = selectedId === row.id;
+                const isHiddenByBeat = row.isOurBrand && beat < 2;
+
+                return (
+                  <motion.div
+                    key={row.id}
+                    layout
+                    initial={false}
+                    animate={{
+                      opacity: isHiddenByBeat ? 0.14 : 1,
+                      y: isHiddenByBeat ? 6 : 0,
+                    }}
+                    transition={{ duration: 0.25 }}
+                    onMouseEnter={() => setSelectedId(row.id)}
+                    onClick={() => setSelectedId(row.id)}
+                    className={`grid cursor-pointer grid-cols-12 items-center px-3.5 py-2.5 text-sm transition-colors ${
+                      row.isOurBrand
+                        ? "border-2 border-[#0F7A4D] bg-[#0F7A4D]/10 font-semibold"
+                        : isSelected
+                          ? "bg-[#F6F2E9]"
+                          : "bg-[#FFFFFF] hover:bg-[#FAF8F3]"
+                    }`}
                   >
-                    <StatusIcon tone={cells.monthly.tone} />
-                    <span
-                      className={`font-ledger truncate text-xs font-bold ${
-                        cells.monthly.tone === "positive"
-                          ? "text-[#0F7A4D]"
-                          : cells.monthly.tone === "negative"
-                            ? "text-[#C83E2B]"
-                            : "text-[#141817]"
-                      }`}
+                    <div className="col-span-3 flex items-center gap-2 pr-2">
+                      {row.isOurBrand && (
+                        <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F7A4D]" />
+                      )}
+                      <span
+                        className={`truncate text-sm ${
+                          row.isOurBrand
+                            ? "font-bold text-[#0F7A4D]"
+                            : "font-bold text-[#141817]"
+                        }`}
+                      >
+                        {row.name}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`col-span-2 flex items-center gap-1.5 pr-1 transition-opacity ${colDimClass(
+                        "price"
+                      )}`}
                     >
-                      {cells.monthly.text}
-                    </span>
-                  </div>
+                      <StatusIcon tone={cells.investment.tone} />
+                      <span className="font-ledger truncate text-xs font-semibold text-[#141817]">
+                        {cells.investment.text}
+                      </span>
+                    </div>
 
-                  <div
-                    className={`col-span-2 flex items-center gap-1.5 pr-1 transition-opacity ${colDimClass(
-                      "effort"
-                    )}`}
-                  >
-                    <StatusIcon tone={cells.catalog.tone} />
-                    <span className="truncate text-xs font-medium text-[#141817]">
-                      {cells.catalog.text}
-                    </span>
-                  </div>
+                    <div
+                      className={`col-span-2 flex items-center gap-1.5 pr-1 transition-opacity ${colDimClass(
+                        "price"
+                      )}`}
+                    >
+                      <StatusIcon tone={cells.monthly.tone} />
+                      <span
+                        className={`font-ledger truncate text-xs font-bold ${
+                          cells.monthly.tone === "positive"
+                            ? "text-[#0F7A4D]"
+                            : cells.monthly.tone === "negative"
+                              ? "text-[#C83E2B]"
+                              : "text-[#141817]"
+                        }`}
+                      >
+                        {cells.monthly.text}
+                      </span>
+                    </div>
 
-                  <div
-                    className={`col-span-1 flex items-center gap-1 pr-1 transition-opacity ${colDimClass(
-                      "other"
-                    )}`}
-                  >
-                    <StatusIcon tone={cells.offline.tone} />
-                    <span className="truncate text-xs font-medium text-[#141817]">
-                      {cells.offline.text}
-                    </span>
-                  </div>
+                    <div
+                      className={`col-span-2 flex items-center gap-1.5 pr-1 transition-opacity ${colDimClass(
+                        "effort"
+                      )}`}
+                    >
+                      <StatusIcon tone={cells.catalog.tone} />
+                      <span className="truncate text-xs font-medium text-[#141817]">
+                        {cells.catalog.text}
+                      </span>
+                    </div>
 
-                  <div
-                    className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
-                      "effort"
-                    )}`}
-                  >
-                    <StatusIcon tone={cells.support.tone} />
-                    <span className="truncate text-xs font-medium text-[#141817]">
-                      {cells.support.text}
-                    </span>
-                  </div>
-                </motion.div>
-              );
-            })}
+                    <div
+                      className={`col-span-1 flex items-center gap-1 pr-1 transition-opacity ${colDimClass(
+                        "other"
+                      )}`}
+                    >
+                      <StatusIcon tone={cells.offline.tone} />
+                      <span className="truncate text-xs font-medium text-[#141817]">
+                        {cells.offline.text}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`col-span-2 flex items-center gap-1.5 transition-opacity ${colDimClass(
+                        "effort"
+                      )}`}
+                    >
+                      <StatusIcon tone={cells.support.tone} />
+                      <span className="truncate text-xs font-medium text-[#141817]">
+                        {cells.support.text}
+                      </span>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Panel inferior fijo: Veredicto Comercial */}
+        {/* Panel inferior fijo: Veredicto Comercial (Desktop lg+) */}
         <motion.div
           initial={false}
           animate={{ opacity: beat >= 3 || selectedId !== "tualmacen" ? 1 : 0.9 }}
-          className={`rounded-xl border px-5 py-3.5 transition-colors ${
+          className={`hidden rounded-xl border px-5 py-3.5 transition-colors lg:block ${
             activeCompetitor.isOurBrand
               ? "border-[#0F7A4D] bg-[#0F7A4D] text-[#F6F2E9]"
               : "border-[#DDD6C7] bg-[#FFFFFF] text-[#141817]"

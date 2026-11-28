@@ -102,14 +102,14 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-5 lg:justify-center">
         {/* Encabezado */}
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C7] pb-3.5">
           <div className="max-w-3xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
               09 / MODELO DE NEGOCIO Y UNIT ECONOMICS
             </p>
-            <h2 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-[28px]">
+            <h2 className="mt-0.5 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-[32px]">
               Un modelo comercial liviano que se financia desde el mes 1 y
               escala con alto margen.
             </h2>
@@ -247,7 +247,7 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
               </div>
 
               {/* Slider de 1 a 150 locales */}
-              <div className="mt-4">
+              <div data-no-swipe="true" className="mt-4">
                 <input
                   type="range"
                   min={1}
@@ -267,7 +267,7 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
               </div>
 
               {/* Desglose financiero en vivo */}
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-lg border border-[#DDD6C7] bg-[#F6F2E9] p-3.5">
                   <p className="font-ledger text-xs font-bold uppercase text-[#2E3835]">
                     INGRESO MENSUAL (MRR)
@@ -276,7 +276,7 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
                     key={mrr}
                     initial={{ opacity: 0.45 }}
                     animate={{ opacity: 1 }}
-                    className="font-ledger mt-1 text-xl font-bold text-[#141817]"
+                    className="font-ledger mt-1 break-words text-xl font-bold text-[#141817]"
                   >
                     {formatClp(mrr)}
                   </motion.p>
@@ -289,7 +289,7 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
                   <p className="font-ledger text-xs font-bold uppercase text-[#2E3835]">
                     COSTO OPERATIVO BASE
                   </p>
-                  <p className="font-ledger mt-1 text-xl font-bold text-[#2E3835]">
+                  <p className="font-ledger mt-1 break-words text-xl font-bold text-[#2E3835]">
                     -{formatClp(OPEX_BASE)}
                   </p>
                   <p className="font-ledger text-xs font-medium text-[#2E3835]">
@@ -328,7 +328,7 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
                 initial={{ opacity: 0.4, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18 }}
-                className={`font-ledger mt-1 text-3xl font-bold tracking-tight ${
+                className={`font-ledger mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl ${
                   isProfitable ? "text-[#F6F2E9]" : "text-[#C83E2B]"
                 }`}
               >

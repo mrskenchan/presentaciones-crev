@@ -105,14 +105,14 @@ export function Slide03MariaElena({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-5 lg:justify-center">
         {/* Encabezado */}
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C7] pb-3.5">
           <div className="max-w-3xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
               03 / DEL ROSTRO REAL A LA ESCALA NACIONAL
             </p>
-            <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-3xl xl:text-[34px]">
+            <h2 className="mt-1 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-4xl xl:text-[38px]">
               Todo empezó con María Elena. Hoy representa a 146.000 negocios
               dejados fuera.
             </h2>
@@ -141,13 +141,13 @@ export function Slide03MariaElena({ beat }: SlideProps) {
               role="tab"
               aria-selected={mode === "origin"}
               onClick={() => setMode("origin")}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors ${
+              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2.5 text-center text-xs font-bold leading-tight transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
                 mode === "origin"
                   ? "text-[#F6F2E9]"
                   : "text-[#2E3835] hover:text-[#141817]"
               }`}
             >
-              <UserRound className="h-4 w-4 shrink-0" />
+              <UserRound className="hidden h-4 w-4 shrink-0 sm:block" />
               <span>El Origen: María Elena</span>
             </button>
 
@@ -156,13 +156,13 @@ export function Slide03MariaElena({ beat }: SlideProps) {
               role="tab"
               aria-selected={mode === "scale"}
               onClick={() => setMode("scale")}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors ${
+              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2.5 text-center text-xs font-bold leading-tight transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
                 mode === "scale"
                   ? "text-[#F6F2E9]"
                   : "text-[#2E3835] hover:text-[#141817]"
               }`}
             >
-              <Store className="h-4 w-4 shrink-0" />
+              <Store className="hidden h-4 w-4 shrink-0 sm:block" />
               <span>La Escala: Todos los Almacenes</span>
             </button>
           </div>

@@ -102,14 +102,14 @@ export function Slide10ClosingPilot({ beat }: SlideProps) {
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-visible">
-      <div className="flex flex-1 flex-col justify-center gap-6 overflow-visible">
+      <div className="flex flex-1 flex-col justify-start gap-6 overflow-visible lg:justify-center">
         {/* Encabezado de cierre */}
         <div className="flex flex-wrap items-start justify-between gap-4 overflow-visible border-b border-[#20443B] pb-4 pr-1">
           <div className="max-w-3xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#E8C57B]">
               10 / APROBACIÓN Y PRÓXIMO PASO · TARAPACÁ
             </p>
-            <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-[#F6F2E9] sm:text-3xl xl:text-[36px]">
+            <h2 className="mt-1 text-2xl font-bold leading-[1.12] tracking-tight text-[#F6F2E9] sm:text-3xl lg:text-4xl xl:text-[38px]">
               Aprobemos el Piloto Tarapacá: 10 a 20 almacenes para validar y
               escalar la región.
             </h2>
@@ -119,7 +119,7 @@ export function Slide10ClosingPilot({ beat }: SlideProps) {
             </p>
           </div>
 
-          <div className="w-fit shrink-0 overflow-visible py-0.5 pr-1">
+          <div className="mx-auto w-fit shrink-0 overflow-visible py-0.5 pr-1 sm:mx-0">
             <AnimatedBorderTrigger
               theme="dark"
               variant="brand"
@@ -134,7 +134,7 @@ export function Slide10ClosingPilot({ beat }: SlideProps) {
         </div>
 
         {/* Centro: 3 hitos comerciales del Piloto */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
           {PILOT_MILESTONES.map((item, idx) => {
             const Icon = item.icon;
             const isRevealed = beat >= idx + 1;
@@ -248,7 +248,7 @@ export function Slide10ClosingPilot({ beat }: SlideProps) {
                   role="dialog"
                   aria-modal="true"
                   aria-label="Hoja de Ruta del Piloto Tarapacá"
-                  className="w-full max-w-2xl rounded-2xl border-2 border-[#B98224]/60 bg-[#0B1F1B] p-6 text-[#F6F2E9] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                  className="max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#B98224]/60 bg-[#0B1F1B] p-5 text-[#F6F2E9] shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-3 border-b border-[#20443B] pb-4">
                     <div className="flex items-center gap-3">

@@ -48,14 +48,14 @@ export function Slide04ValueROI({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-5 lg:justify-center">
         {/* Encabezado */}
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C7] pb-3.5">
           <div className="max-w-3xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
               04 / BALANZA DE RESCATE FINANCIERO
             </p>
-            <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-3xl xl:text-[34px]">
+            <h2 className="mt-1 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-4xl xl:text-[38px]">
               TuAlmacen.cl se paga solo más de 5 veces al mes.
             </h2>
           </div>
@@ -91,8 +91,8 @@ export function Slide04ValueROI({ beat }: SlideProps) {
         </div>
 
         {/* Selector de tamaño del local + slider fino */}
-        <div className="flex flex-col gap-3 rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col gap-3.5 rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             {STORE_PRESETS.map((preset) => {
               const isSelected = monthlySales === preset.salesClp;
               return (
@@ -120,7 +120,10 @@ export function Slide04ValueROI({ beat }: SlideProps) {
           </div>
 
           {/* Slider fino opcional */}
-          <div className="flex min-w-[230px] flex-col gap-1.5 sm:w-72">
+          <div
+            data-no-swipe="true"
+            className="flex min-w-[230px] flex-col gap-1.5 sm:w-72"
+          >
             <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-[#2E3835]">Venta mensual simulada</span>
               <span className="font-ledger text-sm font-bold text-[#141817]">
@@ -141,7 +144,7 @@ export function Slide04ValueROI({ beat }: SlideProps) {
         </div>
 
         {/* Centro: Balanza Financiera de 3 bloques */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-12">
           {/* Bloque 1: Pérdida hoy (Terracota) */}
           <motion.div
             initial={false}
@@ -273,7 +276,7 @@ export function Slide04ValueROI({ beat }: SlideProps) {
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-2.5 border-t border-[#DDD6C7] pt-3.5"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <button
               type="button"
               onClick={() =>

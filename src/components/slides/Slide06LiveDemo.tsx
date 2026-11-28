@@ -143,6 +143,9 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
     setViewMode(mode);
   };
 
+  const activeHotspot =
+    HOTSPOTS.find((hs) => hs.id === activeHotspotId) ?? HOTSPOTS[0];
+
   const mockTotal = MOCK_PRODUCTS.reduce(
     (sum, p) => sum + p.price * (cartCounts[p.id] ?? 0),
     0
@@ -150,14 +153,14 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-4 lg:gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-4 lg:justify-center lg:gap-5">
         {/* Encabezado (se compacta suavemente en modo teatro) */}
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C7] pb-3">
           <div className="max-w-3xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
               06 / DEMOSTRACIÓN IN-SITU EN EL MOSTRADOR
             </p>
-            <h2 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-3xl">
+            <h2 className="mt-0.5 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-[32px]">
               En 5 minutos sobre el mesón, el dueño ve su propio negocio bajo
               control.
             </h2>
@@ -202,6 +205,7 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
           {/* Marco de tablet / navegador interactivo */}
           <motion.div
             layout
+            data-no-swipe="true"
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className={`flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[#DDD6C7] bg-[#FFFFFF] shadow-[0_14px_34px_rgba(20,24,23,0.10)] ${
               isTheaterMode ? "lg:col-span-12" : "lg:col-span-8"
@@ -287,7 +291,9 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
             {/* Contenido del marco */}
             <div
               className={`relative flex-1 bg-[#FAF8F3] ${
-                isTheaterMode ? "min-h-[420px]" : "min-h-[320px]"
+                isTheaterMode
+                  ? "h-[460px] sm:h-[520px] lg:h-[540px]"
+                  : "h-[400px] sm:h-[460px] lg:h-[460px]"
               }`}
             >
               <AnimatePresence mode="wait">
@@ -467,7 +473,7 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.94 }}
                                 transition={{ duration: 0.16 }}
-                                className={`pointer-events-none absolute z-30 w-72 rounded-xl border-2 border-[#0F7A4D] bg-[#0B1F1B] p-4 text-left text-[#F6F2E9] shadow-[0_18px_38px_rgba(4,12,10,0.58)] ${cardPositionClass}`}
+                                className={`pointer-events-none absolute z-30 hidden w-72 rounded-xl border-2 border-[#0F7A4D] bg-[#0B1F1B] p-4 text-left text-[#F6F2E9] shadow-[0_18px_38px_rgba(4,12,10,0.58)] md:block ${cardPositionClass}`}
                               >
                                 <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#E8C57B]">
                                   PUNTO 0{hs.number}
@@ -536,11 +542,26 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Panel limpio de explicación de Hotspot activo en móvil (< md) */}
+            {viewMode === "hotspots" && (
+              <div className="border-t border-[#0F7A4D]/35 bg-[#0B1F1B] px-4 py-3.5 text-[#F6F2E9] md:hidden">
+                <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#E8C57B]">
+                  PUNTO 0{activeHotspot.number} · TOCA LOS NÚMEROS ARRIBA
+                </p>
+                <p className="mt-1 text-base font-bold text-[#F6F2E9]">
+                  {activeHotspot.title}
+                </p>
+                <p className="mt-0.5 text-[15px] font-medium leading-snug text-[#D6E2DD]">
+                  {activeHotspot.description}
+                </p>
+              </div>
+            )}
           </motion.div>
 
           {/* Columna lateral derecha: 3 pasos de la Demo In-Situ (oculta en modo teatro) */}
           {!isTheaterMode && (
-            <div className="flex flex-col justify-between rounded-2xl border border-[#DDD6C7] bg-[#FFFFFF] p-6 lg:col-span-4">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#DDD6C7] bg-[#FFFFFF] p-5 sm:p-6 lg:col-span-4">
               <div>
                 <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#B98224]">
                   PROTOCOLO EN TERRENO
@@ -549,7 +570,7 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
                   Demo In-Situ de 5 minutos
                 </h3>
 
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
                   {DEMO_STEPS.map((item, idx) => {
                     const Icon = item.icon;
                     const isRevealed = beat >= idx + 1;

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -68,6 +69,9 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+const NO_SWIPE_SELECTOR =
+  'input[type="range"], iframe, button, a, select, textarea, video, [role="button"], [role="slider"], [data-no-swipe="true"]';
+
 const slideVariants = {
   enter: (direction: number) => ({
     x: direction >= 0 ? 44 : -44,
@@ -89,21 +93,30 @@ export function PitchDeck() {
   const [beatsEnabled, setBeatsEnabled] = useState(true);
   const [currentBeat, setCurrentBeat] = useState(1);
 
-  // Estado del navegador de hitos (tooltip al hover)
+  // Estado del navegador de hitos (desktop hover) y selector rápido móvil
   const [hoveredMilestone, setHoveredMilestone] = useState<number | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Pantalla completa
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Panel de Expositor (Tecla P) y cronómetro regresivo de 13:00 min
   const [presenterOpen, setPresenterOpen] = useState(false);
-  const [remainingSeconds, setRemainingSeconds] = useState(TOTAL_PRESENTATION_SECONDS);
+  const [remainingSeconds, setRemainingSeconds] = useState(
+    TOTAL_PRESENTATION_SECONDS
+  );
   const [timerRunning, setTimerRunning] = useState(false);
+
+  // Refs para scroll interno, menú móvil y swipe táctil
+  const slideScrollRef = useRef<HTMLElement | null>(null);
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const currentSlide = SLIDES[slideIndex];
   const isDark = currentSlide.theme === "dark";
   const effectiveBeat = beatsEnabled ? currentBeat : currentSlide.beats;
   const ActiveSlideComponent = currentSlide.component;
+  const progressPct = ((slideIndex + 1) / SLIDES.length) * 100;
 
   // Tiempo acumulado sugerido hasta el final del slide actual
   const cumulativeTargetSeconds = useMemo(() => {
@@ -113,9 +126,36 @@ export function PitchDeck() {
     );
   }, [slideIndex]);
 
+  // Resetear scroll vertical interno al cambiar de slide
+  useEffect(() => {
+    if (slideScrollRef.current) {
+      slideScrollRef.current.scrollTop = 0;
+    }
+    setMobileMenuOpen(false);
+  }, [slideIndex]);
+
+  // Cerrar menú rápido móvil al tocar fuera
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(e.target as Node)
+      ) {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [mobileMenuOpen]);
+
   const goToSlide = useCallback(
     (targetIndex: number) => {
-      if (targetIndex < 0 || targetIndex >= SLIDES.length || targetIndex === slideIndex) {
+      if (
+        targetIndex < 0 ||
+        targetIndex >= SLIDES.length ||
+        targetIndex === slideIndex
+      ) {
         return;
       }
       setDirection(targetIndex > slideIndex ? 1 : -1);
@@ -172,13 +212,54 @@ export function PitchDeck() {
     }
   }, []);
 
+  // Detección ligera de swipe horizontal en pantallas táctiles
+  const handleTouchStart = useCallback(
+    (event: React.TouchEvent<HTMLElement>) => {
+      if (event.touches.length !== 1) {
+        touchStartRef.current = null;
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target && target.closest(NO_SWIPE_SELECTOR)) {
+        touchStartRef.current = null;
+        return;
+      }
+      const touch = event.touches[0];
+      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    },
+    []
+  );
+
+  const handleTouchEnd = useCallback(
+    (event: React.TouchEvent<HTMLElement>) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || event.changedTouches.length !== 1) return;
+
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - start.x;
+      const deltaY = touch.clientY - start.y;
+
+      // Umbral > 60px y movimiento mayormente horizontal
+      if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+        if (deltaX < 0) {
+          handleNext();
+        } else {
+          handlePrev();
+        }
+      }
+    },
+    [handleNext, handlePrev]
+  );
+
   // Sincronización de estado fullscreen
   useEffect(() => {
     const onFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, []);
 
   // Cronómetro regresivo de 13:00 min
@@ -214,8 +295,11 @@ export function PitchDeck() {
       }
 
       if (event.key === " ") {
-        // Evitar doble disparo si el foco está en un botón interactivo
-        if (target && (target.tagName === "BUTTON" || target.getAttribute("role") === "button")) {
+        if (
+          target &&
+          (target.tagName === "BUTTON" ||
+            target.getAttribute("role") === "button")
+        ) {
           return;
         }
         event.preventDefault();
@@ -283,8 +367,8 @@ export function PitchDeck() {
     (!beatsEnabled || currentBeat >= currentSlide.beats);
 
   const barThemeClasses = isDark
-    ? "border-[#20443B] bg-[#0B1F1B]/90 text-[#F6F2E9]"
-    : "border-[#DDD6C7] bg-[#F6F2E9]/92 text-[#141817]";
+    ? "border-[#20443B] bg-[#0B1F1B]/95 text-[#F6F2E9]"
+    : "border-[#DDD6C7] bg-[#F6F2E9]/95 text-[#141817]";
 
   const subtleBtnClasses = isDark
     ? "border-[#20443B] bg-[#122C26] text-[#D7E0DC] hover:border-[#0F7A4D] hover:text-[#F6F2E9]"
@@ -292,15 +376,133 @@ export function PitchDeck() {
 
   const isLowTime = remainingSeconds <= 120;
 
+  const presenterContent = (
+    <>
+      <div className="flex items-center justify-between border-b border-[#20443B] pb-3">
+        <div className="flex items-center gap-2">
+          <Clock className="h-4 w-4 text-[#B98224]" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#F6F2E9]">
+            Panel de Expositor
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setPresenterOpen(false)}
+          aria-label="Cerrar panel de expositor"
+          className="rounded p-1.5 text-[#D6E2DD] transition-colors hover:bg-[#122C26] hover:text-[#F6F2E9]"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Cronómetro regresivo 13:00 */}
+      <div className="mt-3 rounded-lg border border-[#20443B] bg-[#122C26] p-3.5">
+        <div className="flex items-center justify-between">
+          <span className="font-ledger text-[10px] uppercase tracking-widest text-[#D6E2DD]">
+            TIEMPO RESTANTE
+          </span>
+          <span className="font-ledger text-[10px] text-[#E8C57B]">
+            META 13:00
+          </span>
+        </div>
+
+        <div className="mt-1.5 flex items-end justify-between">
+          <span
+            className={`font-ledger text-3xl font-bold tracking-tight ${
+              isLowTime ? "text-[#E66553]" : "text-[#F6F2E9]"
+            }`}
+          >
+            {formatClock(remainingSeconds)}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTimerRunning((prev) => !prev)}
+              className="inline-flex h-9 items-center gap-1 rounded-md border border-[#0F7A4D] bg-[#0F7A4D] px-3 text-xs font-semibold text-[#F6F2E9] hover:bg-[#0B633E]"
+            >
+              {timerRunning ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  Pausa
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5" />
+                  Iniciar
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTimerRunning(false);
+                setRemainingSeconds(TOTAL_PRESENTATION_SECONDS);
+              }}
+              title="Reiniciar a 13:00"
+              aria-label="Reiniciar cronómetro"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#254E44] bg-[#0B1F1B] text-[#D6E2DD] hover:border-[#B98224] hover:text-[#F6F2E9]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Meta del slide actual */}
+        <div className="mt-3 flex items-center justify-between border-t border-[#20443B] pt-2.5 text-[11px]">
+          <span className="text-[#D6E2DD]">Tramo {currentSlide.timeRange}:</span>
+          <span className="font-ledger font-semibold text-[#E8C57B]">
+            {formatClock(currentSlide.suggestedSeconds)} · Acum.{" "}
+            {formatClock(cumulativeTargetSeconds)}
+          </span>
+        </div>
+      </div>
+
+      {/* Notas habladas del slide actual */}
+      <div className="mt-3.5">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-xs font-semibold text-[#F6F2E9]">
+            {currentSlide.number}. {currentSlide.title}
+          </p>
+          <span className="font-ledger text-[10px] text-[#D6E2DD]">
+            BEAT {effectiveBeat}/{currentSlide.beats}
+          </span>
+        </div>
+
+        <ul className="space-y-2 text-xs leading-relaxed text-[#D6E2DD]">
+          {currentSlide.speakerNotes.map((note, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <span className="font-ledger mt-0.5 text-[10px] text-[#E8C57B]">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-3.5 hidden border-t border-[#20443B] pt-2.5 text-[10px] text-[#D6E2DD] md:block">
+        <span className="font-ledger">
+          Atajos: ← / → / Espacio · 1–9, 0 (Slides) · B · F · P
+        </span>
+      </div>
+    </>
+  );
+
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden select-none">
-      {/* Fondo vivo contable reactivo al mouse */}
+    <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden select-none">
+      {/* Fondo vivo contable reactivo al mouse (y deriva suave en táctil) */}
       <ReactiveLedgerBg theme={currentSlide.theme} />
 
-      {/* Escenario panorámico sin scroll vertical con márgenes de respiración unificados */}
-      <main className="relative z-10 flex min-h-0 flex-1 overflow-hidden">
-        <div className="mx-auto flex h-full w-full max-w-[1380px] flex-col px-10 py-8 md:px-14 md:py-10 lg:px-16">
-          <div className="relative min-h-0 flex-1 overflow-hidden">
+      {/* Escenario panorámico responsive con scroll vertical seguro en pantallas cortas/móviles */}
+      <main
+        ref={slideScrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative z-10 flex min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain"
+      >
+        <div className="mx-auto flex min-h-full w-full max-w-[1380px] flex-col px-4 py-5 pb-24 sm:px-8 sm:py-7 sm:pb-28 md:px-10 lg:px-14 lg:py-8 xl:px-16">
+          <div className="relative flex min-h-0 flex-1 flex-col">
             <AnimatePresence mode="wait" custom={direction} initial={false}>
               <motion.section
                 key={currentSlide.id}
@@ -311,7 +513,7 @@ export function PitchDeck() {
                 exit="exit"
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 aria-label={`Diapositiva ${currentSlide.number}: ${currentSlide.title}`}
-                className="flex h-full w-full flex-col"
+                className="flex min-h-full w-full flex-1 flex-col"
               >
                 <ActiveSlideComponent
                   beat={effectiveBeat}
@@ -324,27 +526,109 @@ export function PitchDeck() {
         </div>
       </main>
 
-      {/* Barra inferior minimalista */}
+      {/* Barra inferior responsive */}
       <footer
-        className={`relative z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-t px-4 backdrop-blur-sm transition-colors duration-300 md:px-7 ${barThemeClasses}`}
+        className={`relative z-20 flex min-h-[56px] shrink-0 items-center justify-between gap-2 border-t px-3 py-2 backdrop-blur-sm transition-colors duration-300 md:h-14 md:px-7 md:py-0 ${barThemeClasses}`}
       >
-        {/* Izquierda: Número de slide + indicador de beats */}
-        <div className="flex items-center gap-4">
-          <div className="font-ledger flex items-baseline gap-1 text-sm font-bold tracking-tight">
-            <span>{currentSlide.number}</span>
-            <span className={isDark ? "text-[#7A968B]" : "text-[#4B5753]"}>
-              / {String(SLIDES.length).padStart(2, "0")}
-            </span>
+        {/* Barra de progreso continua muy fina en móvil (< md) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 left-0 h-[2px] bg-[#DDD6C7]/35 md:hidden"
+        >
+          <motion.div
+            animate={{ width: `${progressPct}%` }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className={`h-full ${isDark ? "bg-[#B98224]" : "bg-[#0F7A4D]"}`}
+          />
+        </div>
+
+        {/* Izquierda: Selector rápido 01 / 10 (clickeable en móvil) + indicador de beats */}
+        <div className="flex items-center gap-2.5 md:gap-4">
+          <div ref={mobileMenuRef} className="relative">
+            {/* Desktop: texto fijo 01 / 10 */}
+            <div className="font-ledger hidden items-baseline gap-1 text-sm font-bold tracking-tight md:flex">
+              <span>{currentSlide.number}</span>
+              <span className={isDark ? "text-[#7A968B]" : "text-[#4B5753]"}>
+                / {String(SLIDES.length).padStart(2, "0")}
+              </span>
+            </div>
+
+            {/* Móvil (< md): botón táctil 01 / 10 que despliega los 10 slides */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Abrir selector de diapositivas"
+              className={`font-ledger inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-bold md:hidden ${subtleBtnClasses}`}
+            >
+              <span>
+                {currentSlide.number} / {String(SLIDES.length).padStart(2, "0")}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  mobileMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {mobileMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                  transition={{ duration: 0.16 }}
+                  className={`absolute bottom-full left-0 z-50 mb-2.5 max-h-[60dvh] w-64 overflow-y-auto rounded-xl border-2 p-1.5 shadow-xl md:hidden ${
+                    isDark
+                      ? "border-[#254E44] bg-[#0B1F1B] text-[#F6F2E9]"
+                      : "border-[#BDB4A2] bg-[#FFFFFF] text-[#141817]"
+                  }`}
+                >
+                  {SLIDES.map((slide, idx) => {
+                    const isCurrent = idx === slideIndex;
+                    return (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        onClick={() => {
+                          goToSlide(idx);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                          isCurrent
+                            ? "bg-[#0F7A4D] text-[#F6F2E9]"
+                            : isDark
+                              ? "text-[#D6E2DD] hover:bg-[#122C26]"
+                              : "text-[#141817] hover:bg-[#F6F2E9]"
+                        }`}
+                      >
+                        <span
+                          className={`font-ledger text-[11px] font-bold ${
+                            isCurrent ? "text-[#E8C57B]" : "text-[#0F7A4D]"
+                          }`}
+                        >
+                          {slide.number}
+                        </span>
+                        <span className="truncate">{slide.shortTitle}</span>
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <div
-            className={`hidden h-4 w-px sm:block ${
+            className={`hidden h-4 w-px md:block ${
               isDark ? "bg-[#20443B]" : "bg-[#DDD6C7]"
             }`}
           />
 
           {/* Indicador de beats del slide actual */}
-          <div className="flex items-center gap-2" aria-label="Progreso de beats">
+          <div
+            className="hidden items-center gap-2 sm:flex"
+            aria-label="Progreso de beats"
+          >
             <span
               className={`font-ledger hidden text-[10px] uppercase tracking-wider lg:inline ${
                 isDark ? "text-[#9AB1A8]" : "text-[#4B5753]"
@@ -382,7 +666,7 @@ export function PitchDeck() {
           </div>
         </div>
 
-        {/* Centro: 10 hitos clickeables con nombre al hover */}
+        {/* Centro (md+): 10 hitos clickeables con nombre al hover */}
         <nav
           aria-label="Hitos de la presentación"
           className="hidden items-center gap-1.5 md:flex"
@@ -402,7 +686,7 @@ export function PitchDeck() {
                   onClick={() => goToSlide(idx)}
                   aria-label={`Ir a slide ${slide.number}: ${slide.title}`}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`group flex h-7 items-center justify-center rounded px-1.5 transition-colors`}
+                  className="group flex h-7 items-center justify-center rounded px-1.5 transition-colors"
                 >
                   <span
                     className={`block h-1.5 rounded-full transition-all ${
@@ -457,7 +741,7 @@ export function PitchDeck() {
                 ? "Modo Beats activo (Tecla B): revela paso a paso"
                 : "Modo Beats desactivado (Tecla B): muestra todo de golpe"
             }
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors md:min-h-0 md:h-8 md:min-w-0 md:rounded-md ${
               beatsEnabled
                 ? isDark
                   ? "border-[#0F7A4D] bg-[#0F7A4D]/25 text-[#F6F2E9]"
@@ -465,21 +749,21 @@ export function PitchDeck() {
                 : subtleBtnClasses
             }`}
           >
-            <Layers className="h-3.5 w-3.5" />
+            <Layers className="h-4 w-4 md:h-3.5 md:w-3.5" />
             <span className="hidden sm:inline">
               {beatsEnabled ? "Beats: ON" : "Todo"}
             </span>
           </button>
 
           {/* Controles Anterior / Siguiente */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5 md:gap-1">
             <button
               type="button"
               onClick={handlePrev}
               disabled={isAtStart}
               aria-label="Anterior"
               title="Anterior (Flecha Izquierda)"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${subtleBtnClasses}`}
+              className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-35 md:min-h-0 md:h-8 md:min-w-0 md:w-8 md:rounded-md ${subtleBtnClasses}`}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -489,7 +773,7 @@ export function PitchDeck() {
               disabled={isAtEnd}
               aria-label="Siguiente"
               title="Siguiente (Flecha Derecha o Espacio)"
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-[#0F7A4D] bg-[#0F7A4D] px-3 text-xs font-semibold text-[#F6F2E9] transition-colors hover:bg-[#0B633E] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg border border-[#0F7A4D] bg-[#0F7A4D] px-3 text-xs font-semibold text-[#F6F2E9] transition-colors hover:bg-[#0B633E] disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0 md:h-8 md:min-w-0 md:rounded-md"
             >
               <span className="hidden sm:inline">Siguiente</span>
               <ChevronRight className="h-4 w-4" />
@@ -503,23 +787,25 @@ export function PitchDeck() {
             aria-label="Abrir panel de expositor"
             aria-pressed={presenterOpen}
             title="Panel de Expositor 13:00 min (Tecla P)"
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors md:min-h-0 md:h-8 md:min-w-0 md:rounded-md ${
               presenterOpen
                 ? "border-[#B98224] bg-[#B98224] text-[#0B1F1B]"
                 : subtleBtnClasses
             }`}
           >
-            <Presentation className="h-3.5 w-3.5" />
+            <Presentation className="h-4 w-4 md:h-3.5 md:w-3.5" />
             <span className="font-ledger hidden text-[11px] xl:inline">P</span>
           </button>
 
-          {/* Pantalla completa */}
+          {/* Pantalla completa (desktop/tablet) */}
           <button
             type="button"
             onClick={() => void toggleFullscreen()}
-            aria-label={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+            aria-label={
+              isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"
+            }
             title="Pantalla completa (Tecla F)"
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${subtleBtnClasses}`}
+            className={`hidden h-8 w-8 items-center justify-center rounded-md border transition-colors md:inline-flex ${subtleBtnClasses}`}
           >
             {isFullscreen ? (
               <Minimize2 className="h-3.5 w-3.5" />
@@ -530,128 +816,49 @@ export function PitchDeck() {
         </div>
       </footer>
 
-      {/* Panel de Expositor oculto (Tecla P) */}
+      {/* Panel de Expositor: Flotante en desktop (md+), Bottom Sheet en móvil (< md) */}
       <AnimatePresence>
         {presenterOpen && (
-          <motion.aside
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 24 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Panel de Expositor"
-            className="fixed right-4 bottom-18 z-40 w-[340px] max-w-[calc(100vw-2rem)] rounded-xl border border-[#254E44] bg-[#0B1F1B] p-4 text-[#F6F2E9] shadow-[0_20px_48px_rgba(4,12,10,0.55)]"
-          >
-            <div className="flex items-center justify-between border-b border-[#20443B] pb-3">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[#B98224]" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#F6F2E9]">
-                  Panel de Expositor
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPresenterOpen(false)}
-                aria-label="Cerrar panel de expositor"
-                className="rounded p-1 text-[#9AB1A8] transition-colors hover:bg-[#122C26] hover:text-[#F6F2E9]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+          <>
+            {/* Desktop (md+): panel lateral flotante */}
+            <motion.aside
+              key="presenter-desktop"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              aria-label="Panel de Expositor"
+              className="fixed right-4 bottom-18 z-40 hidden w-[340px] rounded-xl border border-[#254E44] bg-[#0B1F1B] p-4 text-[#F6F2E9] shadow-[0_20px_48px_rgba(4,12,10,0.55)] md:block"
+            >
+              {presenterContent}
+            </motion.aside>
 
-            {/* Cronómetro regresivo 13:00 */}
-            <div className="mt-3 rounded-lg border border-[#20443B] bg-[#122C26] p-3.5">
-              <div className="flex items-center justify-between">
-                <span className="font-ledger text-[10px] uppercase tracking-widest text-[#9AB1A8]">
-                  TIEMPO RESTANTE
-                </span>
-                <span className="font-ledger text-[10px] text-[#B98224]">
-                  META 13:00
-                </span>
-              </div>
-
-              <div className="mt-1.5 flex items-end justify-between">
-                <span
-                  className={`font-ledger text-3xl font-bold tracking-tight ${
-                    isLowTime ? "text-[#E66553]" : "text-[#F6F2E9]"
-                  }`}
-                >
-                  {formatClock(remainingSeconds)}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setTimerRunning((prev) => !prev)}
-                    className="inline-flex h-8 items-center gap-1 rounded-md border border-[#0F7A4D] bg-[#0F7A4D] px-2.5 text-xs font-semibold text-[#F6F2E9] hover:bg-[#0B633E]"
-                  >
-                    {timerRunning ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5" />
-                        Pausa
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5" />
-                        Iniciar
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTimerRunning(false);
-                      setRemainingSeconds(TOTAL_PRESENTATION_SECONDS);
-                    }}
-                    title="Reiniciar a 13:00"
-                    aria-label="Reiniciar cronómetro"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#254E44] bg-[#0B1F1B] text-[#C6D4CE] hover:border-[#B98224] hover:text-[#F6F2E9]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Meta del slide actual */}
-              <div className="mt-3 flex items-center justify-between border-t border-[#20443B] pt-2.5 text-[11px]">
-                <span className="text-[#9AB1A8]">
-                  Tramo {currentSlide.timeRange}:
-                </span>
-                <span className="font-ledger font-semibold text-[#E8C57B]">
-                  {formatClock(currentSlide.suggestedSeconds)} · Acum.{" "}
-                  {formatClock(cumulativeTargetSeconds)}
-                </span>
-              </div>
-            </div>
-
-            {/* Notas habladas del slide actual */}
-            <div className="mt-3.5">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-semibold text-[#F6F2E9]">
-                  {currentSlide.number}. {currentSlide.title}
-                </p>
-                <span className="font-ledger text-[10px] text-[#9AB1A8]">
-                  BEAT {effectiveBeat}/{currentSlide.beats}
-                </span>
-              </div>
-
-              <ul className="space-y-2 text-xs leading-relaxed text-[#D7E0DC]">
-                {currentSlide.speakerNotes.map((note, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="font-ledger mt-0.5 text-[10px] text-[#B98224]">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span>{note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-3.5 border-t border-[#20443B] pt-2.5 text-[10px] text-[#9AB1A8]">
-              <span className="font-ledger">
-                Atajos: ← / → / Espacio · 1–9, 0 (Slides) · B · F · P
-              </span>
-            </div>
-          </motion.aside>
+            {/* Móvil (< md): Bottom Sheet */}
+            <motion.div
+              key="presenter-mobile-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setPresenterOpen(false)}
+              className="fixed inset-0 z-[89] bg-[#061411]/60 backdrop-blur-[2px] md:hidden"
+            />
+            <motion.aside
+              key="presenter-mobile-sheet"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              aria-label="Panel de Expositor"
+              className="fixed inset-x-0 bottom-0 z-[90] max-h-[70dvh] overflow-y-auto rounded-t-2xl border-t-2 border-[#254E44] bg-[#0B1F1B] p-5 pb-7 text-[#F6F2E9] shadow-[0_-18px_48px_rgba(0,0,0,0.65)] md:hidden"
+            >
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#326B5D]"
+              />
+              {presenterContent}
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
     </div>

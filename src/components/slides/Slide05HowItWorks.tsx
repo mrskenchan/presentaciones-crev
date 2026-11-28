@@ -76,14 +76,14 @@ export function Slide05HowItWorks({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-5 lg:gap-6">
+      <div className="flex flex-1 flex-col justify-start gap-5 lg:justify-center lg:gap-6">
         {/* Encabezado + Toggle superior interactivo */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DDD6C7] pb-3.5">
+        <div className="flex flex-col gap-3 border-b border-[#DDD6C7] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
               05 / CÓMO PROTEGE TU NEGOCIO SIN COMPLICACIONES
             </p>
-            <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-3xl xl:text-[34px]">
+            <h2 className="mt-1 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-4xl xl:text-[38px]">
               Del cuaderno al control total en 1 día, con tres garantías sin
               letra chica.
             </h2>
@@ -127,7 +127,7 @@ export function Slide05HowItWorks({ beat }: SlideProps) {
         </div>
 
         {/* 3 Tarjetas verticales grandes con revelación por beats */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
           {GUARANTEES.map((item, idx) => {
             const Icon = item.icon;
             const SecondaryIcon = item.secondaryIcon;

@@ -65,14 +65,14 @@ export function Slide02ProblemData({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-5 lg:justify-center">
         {/* Encabezado: Conclusión editorial */}
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C7] pb-3.5">
           <div className="max-w-3xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#C83E2B]">
               02 / ¿CUÁNTO DINERO SE FUGA REALMENTE?
             </p>
-            <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-3xl xl:text-[34px]">
+            <h2 className="mt-1 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-4xl xl:text-[38px]">
               El 81% de los almacenes pierde hasta toda su ganancia mensual sin
               verlo.
             </h2>
@@ -109,7 +109,7 @@ export function Slide02ProblemData({ beat }: SlideProps) {
         </div>
 
         {/* Selector de 3 pestañas grandes */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -202,7 +202,7 @@ export function Slide02ProblemData({ beat }: SlideProps) {
                             {PROBLEM_DATA.retailShrinkageBenchmark.pctLabel}
                           </span>
                         </div>
-                        <div className="flex h-12 w-full items-center gap-3 overflow-hidden rounded-lg border border-[#DDD6C7] bg-[#F6F2E9] p-1.5">
+                        <div className="flex h-10 w-full items-center gap-3 overflow-hidden rounded-lg border border-[#DDD6C7] bg-[#F6F2E9] p-1.5 sm:h-12">
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: "22%" }}
@@ -212,14 +212,17 @@ export function Slide02ProblemData({ beat }: SlideProps) {
                             }}
                             className="h-full shrink-0 rounded bg-[#4B5753]"
                           />
-                          <span className="font-ledger whitespace-nowrap text-sm font-bold text-[#1F2926]">
+                          <span className="font-ledger hidden whitespace-nowrap text-sm font-bold text-[#1F2926] sm:inline">
                             US$ 177M/año
                           </span>
                         </div>
+                        <p className="font-ledger text-xs font-bold text-[#1F2926] sm:hidden">
+                          US$ 177M/año en grandes cadenas
+                        </p>
                       </div>
                     </InfoTooltip>
 
-                    {/* Barra 2: Almacén sin control (una sola línea limpia, sin colisiones) */}
+                    {/* Barra 2: Almacén sin control (en móvil cifra limpia debajo; en sm+ una sola línea dentro) */}
                     <InfoTooltip
                       theme="light"
                       align="left"
@@ -247,7 +250,7 @@ export function Slide02ProblemData({ beat }: SlideProps) {
                             </span>
                           </div>
                         </div>
-                        <div className="flex h-12 w-full items-center overflow-hidden rounded-lg border border-[#C83E2B]/40 bg-[#C83E2B]/10 p-1.5">
+                        <div className="flex h-10 w-full items-center overflow-hidden rounded-lg border border-[#C83E2B]/40 bg-[#C83E2B]/10 p-1.5 sm:h-12">
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: "86%" }}
@@ -256,19 +259,22 @@ export function Slide02ProblemData({ beat }: SlideProps) {
                               delay: 0.12,
                               ease: [0.22, 1, 0.36, 1],
                             }}
-                            className="flex h-full items-center rounded bg-[#C83E2B] px-3.5"
+                            className="flex h-full items-center rounded bg-[#C83E2B] px-3 sm:px-3.5"
                           >
-                            <span className="font-ledger whitespace-nowrap text-sm font-semibold text-[#F6F2E9]">
+                            <span className="font-ledger hidden whitespace-nowrap text-sm font-semibold text-[#F6F2E9] sm:inline">
                               -$150.000 a -$250.000 / mes
                             </span>
                           </motion.div>
                         </div>
+                        <p className="font-ledger text-sm font-bold text-[#C83E2B] sm:hidden">
+                          -$150.000 a -$250.000 / mes
+                        </p>
                       </div>
                     </InfoTooltip>
                   </div>
 
                   {/* 4 micro-tarjetas inferiores ampliadas */}
-                  <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#E9E3D6] pt-4 sm:grid-cols-4">
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#E9E3D6] pt-4 md:grid-cols-4">
                     {[
                       { tag: "52%", text: "Sala de venta" },
                       { tag: "16,8%", text: "Errores admin." },

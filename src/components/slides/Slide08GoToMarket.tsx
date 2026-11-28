@@ -95,14 +95,14 @@ export function Slide08GoToMarket({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col justify-center gap-5">
+      <div className="flex flex-1 flex-col justify-start gap-5 lg:justify-center">
         {/* Encabezado */}
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C7] pb-3.5">
           <div className="max-w-4xl">
             <p className="font-ledger text-sm font-semibold uppercase tracking-[0.14em] text-[#0F7A4D]">
               08 / GO-TO-MARKET EN TERRENO · TARAPACÁ
             </p>
-            <h2 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-[#141817] sm:text-[28px]">
+            <h2 className="mt-0.5 text-2xl font-bold leading-[1.12] tracking-tight text-[#141817] sm:text-3xl lg:text-[32px]">
               No tocamos puertas a ciegas: entramos recomendados por quienes el
               almacén ya confía.
             </h2>
@@ -119,20 +119,20 @@ export function Slide08GoToMarket({ beat }: SlideProps) {
             <div
               role="tablist"
               aria-label="Comparar canal descartado vs motor de confianza"
-              className="inline-flex rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] p-1"
+              className="flex w-full flex-col gap-1 rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] p-1 sm:inline-flex sm:w-auto sm:flex-row"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={channelMode === "cold"}
                 onClick={() => setChannelMode("cold")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors sm:w-auto sm:py-1.5 ${
                   channelMode === "cold"
                     ? "bg-[#C83E2B] text-[#F6F2E9]"
                     : "text-[#2E3835] hover:text-[#141817]"
                 }`}
               >
-                <Ban className="h-3.5 w-3.5" />
+                <Ban className="h-3.5 w-3.5 shrink-0" />
                 <span>Lo que NO funciona (Venta fría)</span>
               </button>
               <button
@@ -140,13 +140,13 @@ export function Slide08GoToMarket({ beat }: SlideProps) {
                 role="tab"
                 aria-selected={channelMode === "trust"}
                 onClick={() => setChannelMode("trust")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors sm:w-auto sm:py-1.5 ${
                   channelMode === "trust"
                     ? "bg-[#0F7A4D] text-[#F6F2E9]"
                     : "text-[#2E3835] hover:text-[#141817]"
                 }`}
               >
-                <Handshake className="h-3.5 w-3.5" />
+                <Handshake className="h-3.5 w-3.5 shrink-0" />
                 <span>Nuestro Motor (Redes de Confianza)</span>
               </button>
             </div>
@@ -279,11 +279,11 @@ export function Slide08GoToMarket({ beat }: SlideProps) {
             </AnimatedBorderTrigger>
           </div>
 
-          {/* Línea de tiempo horizontal con 5 nodos */}
-          <div className="relative grid grid-cols-5 gap-2">
+          {/* Línea de tiempo horizontal con 5 nodos (compacta en móvil, completa en md+) */}
+          <div data-no-swipe="true" className="relative grid grid-cols-5 gap-1.5 sm:gap-2">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-4.5 right-[10%] left-[10%] h-0.5 bg-[#DDD6C7]"
+              className="pointer-events-none absolute top-4.5 right-[10%] left-[10%] hidden h-0.5 bg-[#DDD6C7] md:block"
             />
 
             {FUNNEL_NODES.map((node) => {
@@ -309,7 +309,7 @@ export function Slide08GoToMarket({ beat }: SlideProps) {
                     {node.code}
                   </div>
                   <span
-                    className={`mt-1.5 text-xs font-bold leading-tight sm:text-sm ${
+                    className={`mt-1.5 text-[10px] font-bold leading-tight sm:text-xs md:text-sm ${
                       isActive ? "text-[#0F7A4D]" : "text-[#141817]"
                     }`}
                   >

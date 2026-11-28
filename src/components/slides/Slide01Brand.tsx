@@ -91,7 +91,7 @@ export function Slide01Brand({ beat }: SlideProps) {
 
   return (
     <div className="flex h-full w-full flex-col overflow-visible">
-      <div className="flex flex-1 flex-col justify-center gap-6 overflow-visible">
+      <div className="flex flex-1 flex-col justify-start gap-6 overflow-visible lg:justify-center">
         {/* Encabezado superior con sello de marca */}
         <div className="flex items-center justify-between border-b border-[#20443B] pb-4">
           <div className="inline-flex items-center gap-3">
@@ -118,20 +118,20 @@ export function Slide01Brand({ beat }: SlideProps) {
               transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4"
             >
-              <h1 className="text-5xl font-bold leading-[0.98] tracking-tight text-[#F6F2E9] sm:text-6xl xl:text-7xl">
+              <h1 className="text-4xl font-bold leading-[1.04] tracking-tight text-[#F6F2E9] sm:text-5xl lg:text-6xl xl:text-7xl">
                 {BRAND_DATA.concept}.
               </h1>
 
-              <p className="max-w-xl text-xl font-medium leading-snug text-[#D6E2DD] sm:text-2xl">
+              <p className="max-w-xl text-lg font-medium leading-snug text-[#D6E2DD] sm:text-xl lg:text-2xl">
                 {BRAND_DATA.slogan}
               </p>
             </motion.div>
 
-            {/* Contenedor aislado para que la tarjeta flote con position: absolute sin mover el layout */}
+            {/* Contenedor aislado: en lg+ flota absolute sin mover layout; en < lg usa flujo relativo seguro */}
             <div className="pt-1">
               <div
                 ref={promiseContainerRef}
-                className="relative inline-block overflow-visible"
+                className="relative inline-block w-full overflow-visible lg:w-auto"
               >
                 <AnimatedBorderTrigger
                   theme="dark"
@@ -158,7 +158,7 @@ export function Slide01Brand({ beat }: SlideProps) {
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                       style={{ transformOrigin: "top left" }}
-                      className="absolute top-full left-0 z-30 mt-4 w-[min(460px,85vw)] rounded-xl border border-[#B98224]/55 bg-[#122C26] p-5 shadow-[0_18px_42px_rgba(4,12,10,0.62)]"
+                      className="relative z-30 mt-4 w-full max-w-[440px] rounded-xl border border-[#B98224]/55 bg-[#122C26] p-5 shadow-[0_18px_42px_rgba(4,12,10,0.62)] lg:absolute lg:top-full lg:left-0 lg:w-[min(460px,85vw)] lg:max-w-none"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -259,8 +259,8 @@ export function Slide01Brand({ beat }: SlideProps) {
       </div>
 
       {/* Pie minimalista con el equipo de gestión */}
-      <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#20443B] pt-3.5 text-xs font-medium text-[#D6E2DD] md:text-[13px]">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#20443B] pt-3.5 text-xs font-medium text-[#D6E2DD] md:text-[13px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-ledger text-xs font-semibold uppercase tracking-[0.14em] text-[#E8C57B]">
             EQUIPO
           </span>
