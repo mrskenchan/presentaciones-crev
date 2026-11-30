@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
   Clock,
   ExternalLink,
   Film,
+  FlaskConical,
+  GitBranch,
   Globe,
   Loader2,
   Lock,
@@ -19,6 +22,7 @@ import {
   ShieldCheck,
   Users,
   WifiOff,
+  X,
 } from "lucide-react";
 import { AnimatedBorderTrigger } from "@/components/AnimatedBorderTrigger";
 import type { SlideProps } from "@/types/deck";
@@ -108,6 +112,47 @@ const MODE_OPTIONS: ReadonlyArray<{
   { id: "video", label: "Video de Uso", icon: Film },
 ];
 
+const EVOLUTION_LEARNINGS = [
+  {
+    axis: "Marca",
+    from: "Aseo Flow",
+    to: "TuAlmacen.cl (Tu Caja Protegida)",
+  },
+  {
+    axis: "Precio",
+    from: "Descartamos $2.000.000 pago único",
+    to: "$29.900/mes ($14.990 pioneros)",
+  },
+  {
+    axis: "Producto",
+    from: "Descartamos App nativa iOS",
+    to: "Caja web operativa sin internet + Onboarding Concierge",
+  },
+  {
+    axis: "Ventas",
+    from: "Descartamos puerta a puerta en frío",
+    to: "Redes de Confianza (Contadores, ZOFRI, Sindicatos)",
+  },
+] as const;
+
+const CERTAINTY_LEVELS = [
+  {
+    tag: "COMPROBADO HOY",
+    tone: "brand" as const,
+    text: "Demo operativa en vivo, costos base (~$205.000/mes) y benchmark real de precios en Chile.",
+  },
+  {
+    tag: "ESTIMADO",
+    tone: "bronze" as const,
+    text: "Fugas del 3%–5% ($150k–$250k/mes), equilibrio en 7–8 locales y LTV ~$717k.",
+  },
+  {
+    tag: "HIPÓTESIS A VALIDAR EN PILOTO",
+    tone: "alert" as const,
+    text: "Conversión real tras 14 días gratis, retención mensual (churn) y tasa de cierre vía aliados.",
+  },
+] as const;
+
 export function Slide06LiveDemo({ beat }: SlideProps) {
   const [viewMode, setViewMode] = useState<DemoViewMode>(
     LOCAL_MEDIA_MODE_DEFAULT
@@ -115,6 +160,8 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
   const [iframeKey, setIframeKey] = useState(0);
   const [isIframeLoading, setIsIframeLoading] = useState(true);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [evolutionOpen, setEvolutionOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const [activeHotspotId, setActiveHotspotId] = useState<string>(
     HOTSPOTS[0].id
@@ -126,6 +173,23 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
     pan: 1,
     bebida: 1,
   });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!evolutionOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setEvolutionOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [evolutionOpen]);
 
   const handleAddProduct = (id: string) => {
     setCartCounts((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
@@ -166,13 +230,24 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {!isTheaterMode && (
-              <span className="font-ledger hidden items-center gap-1.5 rounded-md border border-[#B98224]/50 bg-[#B98224]/14 px-3 py-2 text-xs font-bold text-[#8A5D12] sm:inline-flex">
+              <span className="font-ledger hidden items-center gap-1.5 rounded-md border border-[#B98224]/50 bg-[#B98224]/14 px-3 py-2 text-xs font-bold text-[#8A5D12] xl:inline-flex">
                 <Clock className="h-4 w-4" />
                 DEMO EN TERRENO · 5 MIN
               </span>
             )}
+
+            <AnimatedBorderTrigger
+              theme="light"
+              variant="brand"
+              rounded="full"
+              onClick={() => setEvolutionOpen(true)}
+              innerClassName="px-3.5 py-2 text-xs sm:text-sm"
+            >
+              <GitBranch className="h-4 w-4 text-[#0F7A4D]" />
+              <span className="text-[#141817]">Evolución e Hipótesis</span>
+            </AnimatedBorderTrigger>
 
             <AnimatedBorderTrigger
               theme="light"
@@ -632,6 +707,126 @@ export function Slide06LiveDemo({ beat }: SlideProps) {
                 : "VIDEO DE USO"}
         </span>
       </div>
+
+      {/* Modal en Portal: Evolución del Semestre e Hipótesis */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {evolutionOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                onClick={() => setEvolutionOpen(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061411]/82 p-6 backdrop-blur-md md:p-10"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Evolución del semestre y nivel de certeza"
+                  className="max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#0F7A4D] bg-[#F6F2E9] p-5 text-[#141817] shadow-[0_24px_60px_rgba(0,0,0,0.55)] sm:p-7"
+                >
+                  <div className="flex items-start justify-between gap-3 border-b border-[#DDD6C7] pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#0F7A4D]/40 bg-[#0F7A4D]/12 text-[#0F7A4D]">
+                        <FlaskConical className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#0F7A4D]">
+                          RESPALDO DE DEFENSA · TRANSPARENCIA
+                        </p>
+                        <h3 className="text-xl font-bold text-[#141817]">
+                          Evolución del Semestre e Hipótesis a Validar
+                        </h3>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setEvolutionOpen(false)}
+                      aria-label="Cerrar evolución e hipótesis"
+                      className="rounded-md p-1.5 text-[#2E3835] transition-colors hover:bg-[#FFFFFF] hover:text-[#141817]"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  {/* Bloque 1: Evolución del semestre (4 aprendizajes) */}
+                  <div className="mt-5">
+                    <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#B98224]">
+                      01 · EVOLUCIÓN DEL SEMESTRE (4 APRENDIZAJES)
+                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {EVOLUTION_LEARNINGS.map((item) => (
+                        <div
+                          key={item.axis}
+                          className="rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] p-4"
+                        >
+                          <p className="font-ledger text-xs font-bold uppercase tracking-wider text-[#0F7A4D]">
+                            {item.axis}
+                          </p>
+                          <p className="mt-1 text-sm font-medium text-[#2E3835]">
+                            {item.from}
+                          </p>
+                          <p className="mt-1.5 text-[15px] font-bold leading-snug text-[#141817]">
+                            → {item.to}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bloque 2: Nivel de certeza */}
+                  <div className="mt-5">
+                    <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#0F7A4D]">
+                      02 · NIVEL DE CERTEZA (TRANSPARENCIA)
+                    </p>
+                    <div className="mt-3 space-y-2.5">
+                      {CERTAINTY_LEVELS.map((lvl) => (
+                        <div
+                          key={lvl.tag}
+                          className="flex flex-col gap-1 rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] p-4 sm:flex-row sm:items-start sm:gap-3"
+                        >
+                          <span
+                            className={`font-ledger shrink-0 rounded border px-2 py-0.5 text-[11px] font-bold ${
+                              lvl.tone === "brand"
+                                ? "border-[#0F7A4D]/40 bg-[#0F7A4D]/12 text-[#0F7A4D]"
+                                : lvl.tone === "bronze"
+                                  ? "border-[#B98224]/45 bg-[#B98224]/14 text-[#8A5D12]"
+                                  : "border-[#C83E2B]/40 bg-[#C83E2B]/12 text-[#C83E2B]"
+                            }`}
+                          >
+                            {lvl.tag}
+                          </span>
+                          <p className="text-[15px] font-medium leading-snug text-[#141817]">
+                            {lvl.text}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex justify-end border-t border-[#DDD6C7] pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setEvolutionOpen(false)}
+                      className="rounded-md border border-[#0F7A4D] bg-[#0F7A4D] px-4 py-2 text-sm font-bold text-[#F6F2E9] hover:bg-[#0B633E]"
+                    >
+                      Volver a la Demo
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 }

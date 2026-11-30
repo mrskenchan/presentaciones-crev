@@ -404,6 +404,34 @@ export function Slide03MariaElena({ beat }: SlideProps) {
             )}
           </AnimatePresence>
         </div>
+
+        {/* Franja compacta Usuario vs. Cliente */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-[#DDD6C7] bg-[#FFFFFF] px-3.5 py-2">
+            <span className="font-ledger text-xs font-bold uppercase tracking-wider text-[#0F7A4D]">
+              Usa el sistema:
+            </span>
+            <span className="text-right text-sm font-semibold text-[#141817]">
+              Dueño y vendedores en turno
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-[#DDD6C7] bg-[#FFFFFF] px-3.5 py-2">
+            <span className="font-ledger text-xs font-bold uppercase tracking-wider text-[#B98224]">
+              Decide la compra:
+            </span>
+            <span className="text-right text-sm font-semibold text-[#141817]">
+              Propietario del local
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-[#DDD6C7] bg-[#FFFFFF] px-3.5 py-2">
+            <span className="font-ledger text-xs font-bold uppercase tracking-wider text-[#141817]">
+              Paga el servicio:
+            </span>
+            <span className="font-ledger text-right text-sm font-bold text-[#0F7A4D]">
+              Caja del negocio ($29.900/mes)
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Pie discreto */}

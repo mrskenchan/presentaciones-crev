@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BadgeDollarSign,
   BriefcaseBusiness,
+  LayoutGrid,
   Repeat,
   Scale,
+  ShieldAlert,
   TrendingUp,
   UserCheck,
+  X,
 } from "lucide-react";
 import {
   AnimatedBorderTrigger,
@@ -86,6 +90,84 @@ const UNIT_CARDS = [
   },
 ] as const;
 
+const CANVAS_BLOCKS = [
+  {
+    code: "01",
+    title: "Socios Clave",
+    highlight: false,
+    text: "Contadores de barrio, Distribuidores Mayoristas (ZOFRI y locales), Sindicatos y Agrupaciones de Comerciantes.",
+  },
+  {
+    code: "02",
+    title: "Actividades Clave",
+    highlight: true,
+    text: "Demos in-situ de 5 min, Onboarding Concierge (carga inicial del catálogo) y Customer Success en primeros 14 días.",
+  },
+  {
+    code: "03",
+    title: "Recursos Clave",
+    highlight: true,
+    text: "Equipo humano local en Tarapacá, plataforma operativa sin internet y reputación vecinal validada.",
+  },
+  {
+    code: "04",
+    title: "Propuesta de Valor",
+    highlight: false,
+    text: "Tu Caja Protegida: frena fugas de $150k–$250k/mes con $0 hardware, operación siempre activa y llave en mano.",
+  },
+  {
+    code: "05",
+    title: "Relación con Clientes",
+    highlight: false,
+    text: "Trato humano local (no call-center), acompañamiento presencial en arranque y cocreación continua.",
+  },
+  {
+    code: "06",
+    title: "Canales",
+    highlight: false,
+    text: "Redes de Confianza (leads cálidos recomendados), demostración presencial en el mesón y boca a boca vecinal.",
+  },
+  {
+    code: "07",
+    title: "Segmentos de Clientes",
+    highlight: false,
+    text: "Almacenes de barrio, minimarkets, provisiones y panaderías (146.000 locales en Chile; piloto en Tarapacá).",
+  },
+  {
+    code: "08",
+    title: "Estructura de Costos",
+    highlight: false,
+    text: "OPEX base liviano (~$205.000/mes) y CAC 100% variable (1ra cuota al vendedor, recuperado al Mes 1).",
+  },
+  {
+    code: "09",
+    title: "Fuentes de Ingresos",
+    highlight: false,
+    text: "Suscripción mensual recurrente vía Webpay/Flow: $29.900/mes estándar ($14.990 Pioneros primeros 10–20 locales).",
+  },
+] as const;
+
+const RISK_MITIGATIONS = [
+  {
+    code: "01",
+    risk: "Abandono en hora punta (Churn)",
+    mitigation:
+      "Caja operativa sin internet + carga inicial hecha por el equipo (Onboarding Concierge) para cero fricción desde el Día 1.",
+  },
+  {
+    code: "02",
+    risk: "Desconfianza inicial",
+    mitigation:
+      "Entrada recomendada vía Contadores, ZOFRI y Sindicatos + 14 días gratis sobre su propio negocio antes de pagar.",
+  },
+  {
+    code: "03",
+    risk: "Caja al crecer en terreno",
+    mitigation:
+      "CAC cubierto con la 1ra cuota ($29.900): fuerza comercial autofinanciada al Mes 1 sin sueldos fijos ociosos.",
+  },
+] as const;
+
 function formatClp(value: number): string {
   const sign = value < 0 ? "-" : "";
   return `${sign}$${Math.abs(Math.round(value)).toLocaleString("es-CL")}`;
@@ -93,6 +175,27 @@ function formatClp(value: number): string {
 
 export function Slide09BusinessModel({ beat }: SlideProps) {
   const [activeStores, setActiveStores] = useState<number>(100);
+  const [activeModal, setActiveModal] = useState<"canvas" | "risks" | null>(
+    null
+  );
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!activeModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveModal(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [activeModal]);
 
   const mrr = activeStores * STANDARD_FEE;
   const netProfit = mrr - OPEX_BASE;
@@ -115,19 +218,45 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
             </h2>
           </div>
 
-          <AnimatedBorderTrigger
-            as="button"
-            theme="light"
-            variant="brand"
-            rounded="full"
-            onClick={() => setActiveStores(7)}
-            innerClassName="px-4 py-2"
-          >
-            <BriefcaseBusiness className="h-4 w-4 text-[#0F7A4D]" />
-            <span className="font-ledger text-xs font-bold text-[#0F7A4D]">
-              EQUILIBRIO: 7–8 LOCALES
-            </span>
-          </AnimatedBorderTrigger>
+          <div className="flex flex-wrap items-center gap-2">
+            <AnimatedBorderTrigger
+              as="button"
+              theme="light"
+              variant="brand"
+              rounded="full"
+              onClick={() => setActiveModal("canvas")}
+              innerClassName="px-3.5 py-2 text-xs"
+            >
+              <LayoutGrid className="h-3.5 w-3.5 text-[#0F7A4D]" />
+              <span className="text-[#141817]">Canvas (9 bloques)</span>
+            </AnimatedBorderTrigger>
+
+            <AnimatedBorderTrigger
+              as="button"
+              theme="light"
+              variant="alert"
+              rounded="full"
+              onClick={() => setActiveModal("risks")}
+              innerClassName="px-3.5 py-2 text-xs"
+            >
+              <ShieldAlert className="h-3.5 w-3.5 text-[#C83E2B]" />
+              <span className="text-[#141817]">Riesgos y Mitigación</span>
+            </AnimatedBorderTrigger>
+
+            <AnimatedBorderTrigger
+              as="button"
+              theme="light"
+              variant="brand"
+              rounded="full"
+              onClick={() => setActiveStores(7)}
+              innerClassName="px-3.5 py-2 text-xs"
+            >
+              <BriefcaseBusiness className="h-3.5 w-3.5 text-[#0F7A4D]" />
+              <span className="font-ledger font-bold text-[#0F7A4D]">
+                EQUILIBRIO: 7–8
+              </span>
+            </AnimatedBorderTrigger>
+          </div>
         </div>
 
         {/* Cuerpo principal: Unit Economics (Izq 6 cols) + Simulador Tarapacá (Der 6 cols) */}
@@ -372,6 +501,157 @@ export function Slide09BusinessModel({ beat }: SlideProps) {
           TARIFA ESTÁNDAR $29.900 · PIONEROS $14.990 (10–20 LOCALES)
         </span>
       </div>
+
+      {/* Modales en Portal: Canvas (9 bloques) y Riesgos y Mitigación */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {activeModal && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                onClick={() => setActiveModal(null)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061411]/82 p-6 backdrop-blur-md md:p-10"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={
+                    activeModal === "canvas"
+                      ? "Business Model Canvas de TuAlmacen.cl"
+                      : "Riesgos y Mitigación de TuAlmacen.cl"
+                  }
+                  className={`max-h-[88dvh] w-full overflow-y-auto rounded-2xl border-2 bg-[#F6F2E9] p-5 text-[#141817] shadow-[0_24px_60px_rgba(0,0,0,0.58)] sm:p-7 ${
+                    activeModal === "canvas"
+                      ? "max-w-4xl border-[#0F7A4D]"
+                      : "max-w-2xl border-[#C83E2B]"
+                  }`}
+                >
+                  {activeModal === "canvas" ? (
+                    <>
+                      <div className="flex items-start justify-between gap-3 border-b border-[#DDD6C7] pb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#0F7A4D]/40 bg-[#0F7A4D]/12 text-[#0F7A4D]">
+                            <LayoutGrid className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#0F7A4D]">
+                              BUSINESS MODEL CANVAS · TUALMACEN.CL
+                            </p>
+                            <h3 className="text-xl font-bold text-[#141817]">
+                              Los 9 Bloques del Modelo Comercial
+                            </h3>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveModal(null)}
+                          aria-label="Cerrar Canvas"
+                          className="rounded-md p-1.5 text-[#2E3835] transition-colors hover:bg-[#FFFFFF] hover:text-[#141817]"
+                        >
+                          <X className="h-5 w-5" />
+                        </button>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {CANVAS_BLOCKS.map((block) => (
+                          <div
+                            key={block.code}
+                            className={`rounded-xl border p-4 ${
+                              block.highlight
+                                ? "border-[#0F7A4D] bg-[#FFFFFF] shadow-[0_6px_18px_rgba(15,122,77,0.08)]"
+                                : "border-[#DDD6C7] bg-[#FFFFFF]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-ledger text-xs font-bold text-[#0F7A4D]">
+                                {block.code}
+                              </span>
+                              {block.highlight && (
+                                <span className="font-ledger rounded bg-[#0F7A4D]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#0F7A4D]">
+                                  CLAVE
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-sm font-bold text-[#141817]">
+                              {block.title}
+                            </p>
+                            <p className="mt-1 text-sm font-medium leading-snug text-[#2E3835]">
+                              {block.text}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-3 border-b border-[#DDD6C7] pb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#C83E2B]/40 bg-[#C83E2B]/12 text-[#C83E2B]">
+                            <ShieldAlert className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="font-ledger text-xs font-bold uppercase tracking-[0.14em] text-[#C83E2B]">
+                              GESTIÓN DE RIESGOS COMERCIALES
+                            </p>
+                            <h3 className="text-xl font-bold text-[#141817]">
+                              3 Riesgos Principales y Mitigación Concreta
+                            </h3>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveModal(null)}
+                          aria-label="Cerrar Riesgos"
+                          className="rounded-md p-1.5 text-[#2E3835] transition-colors hover:bg-[#FFFFFF] hover:text-[#141817]"
+                        >
+                          <X className="h-5 w-5" />
+                        </button>
+                      </div>
+
+                      <div className="mt-4 space-y-3">
+                        {RISK_MITIGATIONS.map((item) => (
+                          <div
+                            key={item.code}
+                            className="rounded-xl border border-[#DDD6C7] bg-[#FFFFFF] p-4"
+                          >
+                            <p className="font-ledger text-xs font-bold uppercase tracking-wider text-[#C83E2B]">
+                              RIESGO {item.code} · {item.risk}
+                            </p>
+                            <p className="mt-1.5 text-[15px] font-semibold leading-snug text-[#141817]">
+                              <span className="text-[#0F7A4D]">Mitigación:</span>{" "}
+                              {item.mitigation}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="mt-5 flex justify-end border-t border-[#DDD6C7] pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(null)}
+                      className="rounded-md border border-[#0F7A4D] bg-[#0F7A4D] px-4 py-2 text-sm font-bold text-[#F6F2E9] hover:bg-[#0B633E]"
+                    >
+                      Volver al Modelo
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 }

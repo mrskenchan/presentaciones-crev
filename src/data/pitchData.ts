@@ -699,7 +699,7 @@ export const TRIPLE_IMPACT_DATA: TripleImpactData = {
 };
 
 // ============================================================================
-// 6. NOTAS DE EXPOSITOR Y TIEMPOS (TOTAL EXACTO: 13:00 MIN = 780 SEGUNDOS)
+// 6. NOTAS DE EXPOSITOR Y TIEMPOS (TOTAL EXACTO: 12:00 MIN = 720 SEGUNDOS)
 // ============================================================================
 
 export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
@@ -708,8 +708,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-01",
     title: "Tu Caja Protegida",
     shortTitle: "Portada",
-    timeRange: "0:00–1:00",
-    suggestedSeconds: 60,
+    timeRange: "0:00–0:55",
+    suggestedSeconds: 55,
     bullets: [
       "Abrir directo con el concepto 'Tu Caja Protegida' y el slogan: protege lo que vendes, recupera lo que hoy pierdes.",
       "Anclar de inmediato los 3 números clave: 81% en cuaderno, 3%–5% de fuga mensual y $29.900/mes (<$1.000/día) para frenarla.",
@@ -721,8 +721,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-02",
     title: "La Fuga Silenciosa en Chile",
     shortTitle: "El Problema",
-    timeRange: "1:00–2:30",
-    suggestedSeconds: 90,
+    timeRange: "0:55–2:15",
+    suggestedSeconds: 80,
     bullets: [
       "Dimensionar el mercado: 146.000 almacenes en Chile (53% en el hogar del dueño) y 81% aún en lápiz y papel.",
       "Contrastar la merma de grandes cadenas (1,14% / US$ 177M según CCS-ALTO-UAI) con el 3%–5% ($150k–$250k/mes) de un almacén sin control.",
@@ -734,8 +734,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-03",
     title: "María Elena y la Escala del Barrio",
     shortTitle: "María Elena",
-    timeRange: "2:30–3:45",
-    suggestedSeconds: 75,
+    timeRange: "2:15–3:25",
+    suggestedSeconds: 70,
     bullets: [
       "Contar la historia real de María Elena en Tarapacá: cientos de productos, caja ajustada y pánico a equivocarse frente a la fila.",
       "Subrayar las dos barreras clave: $0 capital para máquinas de $2.000.000 y cero búsqueda en Google ni confianza en vendedores fríos.",
@@ -747,8 +747,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-04",
     title: "TuAlmacen.cl: Tu Caja Protegida",
     shortTitle: "La Solución",
-    timeRange: "3:45–5:00",
-    suggestedSeconds: 75,
+    timeRange: "3:25–4:35",
+    suggestedSeconds: 70,
     bullets: [
       "Presentar TuAlmacen.cl como un escudo comercial llave en mano, no como un programa difícil de aprender.",
       "Enfatizar que funciona con el celular o computador que ya tiene en el mostrador ($0 inversión en equipos) y sigue vendiendo incluso sin internet.",
@@ -760,8 +760,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-05",
     title: "Cómo Recupera tu Dinero Día a Día",
     shortTitle: "Blindaje Diario",
-    timeRange: "5:00–6:15",
-    suggestedSeconds: 75,
+    timeRange: "4:35–5:45",
+    suggestedSeconds: 70,
     bullets: [
       "Mostrar los 4 puntos donde hoy se escapa la plata: vueltos y turnos, fiados ordenados, alertas de vencimiento y reposición sin quiebres.",
       "Traducir el beneficio al lenguaje del dueño: dejar de trabajar gratis y recuperar entre $150.000 y $250.000 al mes.",
@@ -773,8 +773,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-06",
     title: "Onboarding Concierge: Listo el Día 1",
     shortTitle: "Concierge Día 1",
-    timeRange: "6:15–7:30",
-    suggestedSeconds: 75,
+    timeRange: "5:45–6:55",
+    suggestedSeconds: 70,
     bullets: [
       "Explicar por qué otros sistemas fracasan en la primera semana: obligan al almacenero a cargar cientos de productos solo.",
       "Destacar nuestro diferencial humano: nosotros cargamos su catálogo el Día 1 y acompañamos en terreno en Tarapacá.",
@@ -786,8 +786,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-07",
     title: "Benchmark Competitivo Chile",
     shortTitle: "Benchmark",
-    timeRange: "7:30–9:00",
-    suggestedSeconds: 90,
+    timeRange: "6:55–8:20",
+    suggestedSeconds: 85,
     bullets: [
       "Recorrer las 6 alternativas: el cuaderno pierde $150k–$250k/mes y el POS tradicional exige ~$2.000.000 imposibles.",
       "Comparar frente a Bsale (~$93.493/mes, 3x más caro), Haulmer (~$410.290 + IVA inicial) y Loyverse ($25 USD/mes sin soporte local).",
@@ -799,8 +799,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-08",
     title: "Go-To-Market: Redes de Confianza",
     shortTitle: "Go-To-Market",
-    timeRange: "9:00–10:30",
-    suggestedSeconds: 90,
+    timeRange: "8:20–9:40",
+    suggestedSeconds: 80,
     bullets: [
       "Explicar por qué descartamos la venta puerta a puerta en frío y entramos vía 3 Gatekeepers: contadores, mayoristas (ZOFRI/locales) y sindicatos.",
       "Recorrer el embudo B2B de 5 pasos: Lead cálido -> Demo in-situ de 5 min con su pan y bebidas -> Concierge + 14 días gratis.",
@@ -812,8 +812,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-09",
     title: "Unit Economics y Meta Tarapacá",
     shortTitle: "Unit Economics",
-    timeRange: "10:30–11:50",
-    suggestedSeconds: 80,
+    timeRange: "9:40–10:55",
+    suggestedSeconds: 75,
     bullets: [
       "Presentar el modelo de ingresos: $29.900/mes estándar (<$1.000/día) y $14.990/mes Pioneros (primeros 10–20 locales).",
       "Destacar la sanidad financiera: CAC = 1ra cuota (recuperado en Mes 1), LTV ~$717.000 (24 meses) y OPEX base de solo ~$205.000/mes.",
@@ -825,8 +825,8 @@ export const SPEAKER_GUIDES: readonly SlideSpeakerGuide[] = [
     slideId: "slide-10",
     title: "Triple Impacto y Cierre Comercial",
     shortTitle: "Cierre",
-    timeRange: "11:50–13:00",
-    suggestedSeconds: 70,
+    timeRange: "10:55–12:00",
+    suggestedSeconds: 65,
     bullets: [
       "Conectar rentabilidad con propósito: impacto social (fin al miedo tecnológico) y ambiental (política cero papel, fin al cuaderno de fiado).",
       "Invitar a sumarse al lanzamiento en Tarapacá y activar la cohorte Pioneros (primeros 10–20 almacenes).",
@@ -844,5 +844,5 @@ export const PITCH_DATA = {
   unitEconomics: UNIT_ECONOMICS_DATA,
   tripleImpact: TRIPLE_IMPACT_DATA,
   speakerGuides: SPEAKER_GUIDES,
-  totalDurationSeconds: 13 * 60,
+  totalDurationSeconds: 12 * 60,
 } as const;

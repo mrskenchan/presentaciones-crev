@@ -277,12 +277,21 @@ export function Slide04ValueROI({ beat }: SlideProps) {
           className="space-y-2.5 border-t border-[#DDD6C7] pt-3.5"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() =>
                 setActiveImpact((prev) => (prev === "social" ? null : "social"))
               }
-              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setActiveImpact((prev) =>
+                    prev === "social" ? null : "social"
+                  );
+                }
+              }}
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                 activeImpact === "social"
                   ? "border-[#0F7A4D] bg-[#FFFFFF]"
                   : "border-[#DDD6C7] bg-[#FFFFFF] hover:border-[#0F7A4D]"
@@ -293,9 +302,31 @@ export function Slide04ValueROI({ beat }: SlideProps) {
                   <HeartHandshake className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#141817]">
-                    Impacto Social
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-bold text-[#141817]">
+                      Impacto Social
+                    </p>
+                    <span onClick={(e) => e.stopPropagation()}>
+                      <InfoTooltip
+                        theme="light"
+                        align="left"
+                        position="top"
+                        badge="AGENDA 2030"
+                        title="Alineación ODS 8 y ODS 9"
+                        description="ODS 8: Trabajo decente y crecimiento económico · ODS 9: Industria, innovación e infraestructura."
+                        source="Objetivos de Desarrollo Sostenible (ONU)"
+                      >
+                        <span className="inline-flex items-center gap-1">
+                          <span className="font-ledger rounded border border-[#0F7A4D]/40 bg-[#0F7A4D]/10 px-1.5 py-0.5 text-[11px] font-bold text-[#0F7A4D]">
+                            ODS 8
+                          </span>
+                          <span className="font-ledger rounded border border-[#B98224]/45 bg-[#B98224]/12 px-1.5 py-0.5 text-[11px] font-bold text-[#8A5D12]">
+                            ODS 9
+                          </span>
+                        </span>
+                      </InfoTooltip>
+                    </span>
+                  </div>
                   <p className="text-[15px] font-medium leading-snug text-[#2E3835]">
                     Elimina el miedo tecnológico y democratiza herramientas
                     profesionales.
@@ -314,16 +345,25 @@ export function Slide04ValueROI({ beat }: SlideProps) {
                   {activeImpact === "social" ? "OCULTAR" : "VER +"}
                 </span>
               </AnimatedBorderTrigger>
-            </button>
+            </div>
 
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() =>
                 setActiveImpact((prev) =>
                   prev === "environmental" ? null : "environmental"
                 )
               }
-              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setActiveImpact((prev) =>
+                    prev === "environmental" ? null : "environmental"
+                  );
+                }
+              }}
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                 activeImpact === "environmental"
                   ? "border-[#0F7A4D] bg-[#FFFFFF]"
                   : "border-[#DDD6C7] bg-[#FFFFFF] hover:border-[#0F7A4D]"
@@ -334,9 +374,26 @@ export function Slide04ValueROI({ beat }: SlideProps) {
                   <Leaf className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#141817]">
-                    Impacto Ambiental
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-bold text-[#141817]">
+                      Impacto Ambiental
+                    </p>
+                    <span onClick={(e) => e.stopPropagation()}>
+                      <InfoTooltip
+                        theme="light"
+                        align="left"
+                        position="top"
+                        badge="AGENDA 2030"
+                        title="Alineación ODS 12"
+                        description="ODS 12: Producción y consumo responsables: menos mermas y cero papel."
+                        source="Objetivos de Desarrollo Sostenible (ONU)"
+                      >
+                        <span className="font-ledger rounded border border-[#0F7A4D]/40 bg-[#0F7A4D]/10 px-1.5 py-0.5 text-[11px] font-bold text-[#0F7A4D]">
+                          ODS 12
+                        </span>
+                      </InfoTooltip>
+                    </span>
+                  </div>
                   <p className="text-[15px] font-medium leading-snug text-[#2E3835]">
                     Política cero papel; reemplaza los cuadernos de ventas y
                     fiados.
@@ -355,7 +412,7 @@ export function Slide04ValueROI({ beat }: SlideProps) {
                   {activeImpact === "environmental" ? "OCULTAR" : "VER +"}
                 </span>
               </AnimatedBorderTrigger>
-            </button>
+            </div>
           </div>
 
           <AnimatePresence>

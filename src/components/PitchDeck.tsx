@@ -30,7 +30,7 @@ import { Slide10ClosingPilot } from "@/components/slides/Slide10ClosingPilot";
 import { PITCH_DATA, SPEAKER_GUIDES } from "@/data/pitchData";
 import type { SlideDefinition, SlideTheme } from "@/types/deck";
 
-const TOTAL_PRESENTATION_SECONDS = PITCH_DATA.totalDurationSeconds; // 13:00 min exactos (780 s)
+const TOTAL_PRESENTATION_SECONDS = PITCH_DATA.totalDurationSeconds; // 12:00 min exactos (720 s)
 
 const SLIDE_META: ReadonlyArray<{
   theme: SlideTheme;
@@ -374,7 +374,10 @@ export function PitchDeck() {
     ? "border-[#20443B] bg-[#122C26] text-[#D7E0DC] hover:border-[#0F7A4D] hover:text-[#F6F2E9]"
     : "border-[#DDD6C7] bg-[#FFFFFF] text-[#141817] hover:border-[#0F7A4D] hover:text-[#0F7A4D]";
 
-  const isLowTime = remainingSeconds <= 120;
+  const elapsedSeconds = TOTAL_PRESENTATION_SECONDS - remainingSeconds;
+  // Avisos visuales al llegar a 10:30 (630 s) y 11:30 (690 s)
+  const isFinalWarning = elapsedSeconds >= 11 * 60 + 30;
+  const isClosingWarning = elapsedSeconds >= 10 * 60 + 30 && !isFinalWarning;
 
   const presenterContent = (
     <>
@@ -395,21 +398,43 @@ export function PitchDeck() {
         </button>
       </div>
 
-      {/* Cronómetro regresivo 13:00 */}
-      <div className="mt-3 rounded-lg border border-[#20443B] bg-[#122C26] p-3.5">
-        <div className="flex items-center justify-between">
+      {/* Cronómetro regresivo 12:00 */}
+      <div
+        className={`mt-3 rounded-lg border p-3.5 transition-colors ${
+          isFinalWarning
+            ? "border-[#C83E2B] bg-[#C83E2B]/15"
+            : isClosingWarning
+              ? "border-[#B98224] bg-[#B98224]/15"
+              : "border-[#20443B] bg-[#122C26]"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
           <span className="font-ledger text-[10px] uppercase tracking-widest text-[#D6E2DD]">
             TIEMPO RESTANTE
           </span>
-          <span className="font-ledger text-[10px] text-[#E8C57B]">
-            META 13:00
-          </span>
+          {isFinalWarning ? (
+            <span className="font-ledger rounded bg-[#C83E2B] px-1.5 py-0.5 text-[10px] font-bold text-[#F6F2E9]">
+              11:30 · CIERRE
+            </span>
+          ) : isClosingWarning ? (
+            <span className="font-ledger rounded bg-[#B98224] px-1.5 py-0.5 text-[10px] font-bold text-[#0B1F1B]">
+              10:30 · CERRAR
+            </span>
+          ) : (
+            <span className="font-ledger text-[10px] text-[#E8C57B]">
+              META 12:00
+            </span>
+          )}
         </div>
 
         <div className="mt-1.5 flex items-end justify-between">
           <span
             className={`font-ledger text-3xl font-bold tracking-tight ${
-              isLowTime ? "text-[#E66553]" : "text-[#F6F2E9]"
+              isFinalWarning
+                ? "text-[#F28E80]"
+                : isClosingWarning
+                  ? "text-[#E8C57B]"
+                  : "text-[#F6F2E9]"
             }`}
           >
             {formatClock(remainingSeconds)}
@@ -439,7 +464,7 @@ export function PitchDeck() {
                 setTimerRunning(false);
                 setRemainingSeconds(TOTAL_PRESENTATION_SECONDS);
               }}
-              title="Reiniciar a 13:00"
+              title="Reiniciar a 12:00"
               aria-label="Reiniciar cronómetro"
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#254E44] bg-[#0B1F1B] text-[#D6E2DD] hover:border-[#B98224] hover:text-[#F6F2E9]"
             >
@@ -786,7 +811,7 @@ export function PitchDeck() {
             onClick={() => setPresenterOpen((prev) => !prev)}
             aria-label="Abrir panel de expositor"
             aria-pressed={presenterOpen}
-            title="Panel de Expositor 13:00 min (Tecla P)"
+            title="Panel de Expositor 12:00 min (Tecla P)"
             className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors md:min-h-0 md:h-8 md:min-w-0 md:rounded-md ${
               presenterOpen
                 ? "border-[#B98224] bg-[#B98224] text-[#0B1F1B]"
